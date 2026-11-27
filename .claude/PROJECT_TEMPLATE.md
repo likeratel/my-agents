@@ -1,1 +1,0 @@
-../shared/templates/PROJECT_TEMPLATE.md

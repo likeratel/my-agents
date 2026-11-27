@@ -11,41 +11,36 @@ paths:
 
 ## Immutability
 
-Use spread operator for immutable updates:
+Return a new value instead of changing an argument or shared state:
 
 ```typescript
-// WRONG: Mutation
+// WRONG: changes the caller's object
 function updateUser(user, name) {
-  user.name = name  // MUTATION!
+  user.name = name
   return user
 }
 
-// CORRECT: Immutability
+// CORRECT
 function updateUser(user, name) {
-  return {
-    ...user,
-    name
-  }
+  return { ...user, name }
 }
 ```
 
 ## Error Handling
 
-Use async/await with try-catch:
+Catch only where you can handle or add context, and keep the original error as `cause`:
 
 ```typescript
 try {
-  const result = await riskyOperation()
-  return result
+  return await riskyOperation()
 } catch (error) {
-  console.error('Operation failed:', error)
-  throw new Error('Detailed user-friendly message')
+  throw new Error('Failed to load the report', { cause: error })
 }
 ```
 
 ## Input Validation
 
-Use Zod for schema-based validation:
+Validate external data with the project's schema library. Use Zod when the project has none:
 
 ```typescript
 import { z } from 'zod'

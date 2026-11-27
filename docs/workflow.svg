@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 380" role="img" aria-labelledby="wf-title wf-desc" font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif">
+  <title id="wf-title">인터뷰와 계획 승인을 거쳐 작업 루프를 돌고 검수와 커밋으로 끝나는 작업 흐름</title>
+  <desc id="wf-desc">사람과 메인 세션이 인터뷰를 주고받은 뒤 메인 세션이 계획을 제시하고 사람이 승인한다. 승인 뒤에는 구현, 검증, 독립 리뷰가 통과할 때까지 반복되고, 필요할 때 탐색, 보안 감사, 문서화 역할에 위임한다. 결과 보고를 받은 사람이 검수해 승인하면 커밋하고, 수정을 요청하면 작업 루프로 돌아간다.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .label { fill: #1f2328; font-size: 17px; font-weight: 600; }
+    .sub { fill: #57606a; font-size: 14px; }
+    .edge { fill: #57606a; font-size: 14px; }
+    .human { fill: none; stroke: #1f2328; stroke-width: 1.8; }
+    .step { fill: #eef3ff; stroke: #2f5fd0; stroke-width: 1.8; }
+    .loop { fill: none; stroke: #6e7781; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .line { fill: none; stroke: #1f2328; stroke-width: 1.6; }
+    .head { fill: #1f2328; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .label { fill: #e6edf3; }
+      .sub, .edge { fill: #9da7b3; }
+      .human { stroke: #e6edf3; }
+      .step { fill: #16233f; stroke: #6f9bff; }
+      .loop { stroke: #8b949e; }
+      .line { stroke: #e6edf3; }
+      .head { fill: #e6edf3; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1270" height="380" rx="10"/>
+
+  <!-- 사람 ⇄ 메인 세션 -->
+  <rect class="human" x="20" y="140" width="110" height="70" rx="10"/>
+  <text class="label" x="75" y="181" text-anchor="middle">사람</text>
+
+  <text class="edge" x="167" y="126" text-anchor="middle">인터뷰</text>
+  <path class="line" d="M130 162 H202" marker-end="url(#arrow)"/>
+  <path class="line" d="M204 188 H132" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="204" y="140" width="150" height="70" rx="10"/>
+  <text class="label" x="279" y="170" text-anchor="middle">메인 세션</text>
+  <text class="sub" x="279" y="193" text-anchor="middle">조사 · 질문 · 계획</text>
+
+  <!-- 계획 승인 -->
+  <text class="edge" x="389" y="126" text-anchor="middle">계획 제시</text>
+  <path class="line" d="M354 175 H422" marker-end="url(#arrow)"/>
+
+  <rect class="human" x="424" y="140" width="140" height="70" rx="10"/>
+  <text class="label" x="494" y="170" text-anchor="middle">계획 승인</text>
+  <text class="sub" x="494" y="193" text-anchor="middle">사람이 동의</text>
+
+  <text class="edge" x="602" y="126" text-anchor="middle">승인</text>
+  <path class="line" d="M564 175 H638" marker-end="url(#arrow)"/>
+
+  <!-- 작업 루프 -->
+  <rect class="loop" x="640" y="62" width="410" height="296" rx="14"/>
+  <text class="edge" x="660" y="90">작업 루프 — 통과할 때까지 반복</text>
+
+  <rect class="step" x="660" y="108" width="110" height="68" rx="10"/>
+  <text class="label" x="715" y="137" text-anchor="middle">구현</text>
+  <text class="sub" x="715" y="160" text-anchor="middle">implementer</text>
+
+  <path class="line" d="M770 142 H788" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="790" y="108" width="110" height="68" rx="10"/>
+  <text class="label" x="845" y="137" text-anchor="middle">검증</text>
+  <text class="sub" x="845" y="160" text-anchor="middle">테스트 · 빌드</text>
+
+  <path class="line" d="M900 142 H918" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="920" y="108" width="110" height="68" rx="10"/>
+  <text class="label" x="975" y="137" text-anchor="middle">독립 리뷰</text>
+  <text class="sub" x="975" y="160" text-anchor="middle">reviewer</text>
+
+  <path class="line" d="M975 176 V200 H715 V179" marker-end="url(#arrow)"/>
+  <text class="edge" x="845" y="220" text-anchor="middle">결함이 있으면 수정 후 다시</text>
+
+  <text class="edge" x="845" y="258" text-anchor="middle">필요할 때 역할에 맞는 모델로 위임</text>
+
+  <rect class="human" x="660" y="272" width="110" height="66" rx="10"/>
+  <text class="label" x="715" y="300" text-anchor="middle">탐색</text>
+  <text class="sub" x="715" y="322" text-anchor="middle">scout</text>
+
+  <rect class="human" x="790" y="272" width="110" height="66" rx="10"/>
+  <text class="label" x="845" y="300" text-anchor="middle">보안 감사</text>
+  <text class="sub" x="845" y="322" text-anchor="middle">auditor</text>
+
+  <rect class="human" x="920" y="272" width="110" height="66" rx="10"/>
+  <text class="label" x="975" y="300" text-anchor="middle">문서화</text>
+  <text class="sub" x="975" y="322" text-anchor="middle">scribe</text>
+
+  <!-- 결과 보고와 검수 -->
+  <text class="edge" x="1085" y="126" text-anchor="middle">결과 보고</text>
+  <path class="line" d="M1050 175 H1118" marker-end="url(#arrow)"/>
+
+  <rect class="human" x="1120" y="140" width="130" height="70" rx="10"/>
+  <text class="label" x="1185" y="170" text-anchor="middle">사람</text>
+  <text class="sub" x="1185" y="193" text-anchor="middle">검수</text>
+
+  <path class="line" d="M1185 140 V34 H845 V60" marker-end="url(#arrow)"/>
+  <text class="edge" x="1015" y="24" text-anchor="middle">수정 요청</text>
+
+  <path class="line" d="M1185 210 V278" marker-end="url(#arrow)"/>
+  <text class="edge" x="1197" y="249">승인</text>
+
+  <rect class="step" x="1120" y="280" width="130" height="58" rx="10"/>
+  <text class="label" x="1185" y="315" text-anchor="middle">커밋</text>
+</svg>

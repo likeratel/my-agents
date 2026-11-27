@@ -1,48 +1,27 @@
-# Coding Style
+# 코딩 스타일
 
-## Immutability (CRITICAL)
+주변 코드의 명명, 구조, 오류 처리, 테스트 방식을 먼저 읽고 따른다. 아래는 프로젝트에 정해진 방식이 없을 때의 기본값이다.
 
-ALWAYS create new objects, NEVER mutate existing ones:
+## 데이터 변경
 
-```
-// Pseudocode
-WRONG:  modify(original, field, value) → changes original in-place
-CORRECT: update(original, field, value) → returns new copy with change
-```
+인자로 받은 객체나 공유 상태를 호출자 모르게 바꾸지 않는다. 바뀐 값이 필요하면 새 값을 만들어 반환한다.
+함수 안에서 만든 지역 값을 채워 나가는 것처럼 언어와 프로젝트의 관용에 맞는 변경은 그대로 쓴다.
 
-Rationale: Immutable data prevents hidden side effects, makes debugging easier, and enables safe concurrency.
+## 파일과 함수
 
-## File Organization
+한 파일과 한 함수는 한 가지 책임을 가진다. 파일은 기능·도메인 단위로 나눈다.
+읽기 어려울 만큼 길어지거나 중첩이 깊어지면 나누되, 길이 기준을 맞추려고 요청 밖의 코드를 쪼개지 않는다.
 
-MANY SMALL FILES > FEW LARGE FILES:
-- High cohesion, low coupling
-- 200-400 lines typical, 800 max
-- Extract utilities from large modules
-- Organize by feature/domain, not by type
+## 오류 처리
 
-## Error Handling
+오류를 조용히 삼키지 않는다. 처리할 수 있는 곳에서 처리하고, 그렇지 않으면 원인을 보존해 위로 전달한다.
+사용자에게 보이는 메시지는 이해할 수 있게 쓰고, 상세한 맥락은 로그에 남긴다.
 
-ALWAYS handle errors comprehensively:
-- Handle errors explicitly at every level
-- Provide user-friendly error messages in UI-facing code
-- Log detailed error context on the server side
-- Never silently swallow errors
+## 입력 검증
 
-## Input Validation
+사용자 입력, API 응답, 파일 내용 등 시스템 경계를 넘어오는 데이터는 사용하기 전에 검증한다.
+프로젝트에 스키마 검증 도구가 있으면 그것을 쓰고, 실패는 원인을 알 수 있는 메시지로 빠르게 드러낸다.
 
-ALWAYS validate at system boundaries:
-- Validate all user input before processing
-- Use schema-based validation where available
-- Fail fast with clear error messages
-- Never trust external data (API responses, user input, file content)
+## 값과 이름
 
-## Code Quality Checklist
-
-Before marking work complete:
-- [ ] Code is readable and well-named
-- [ ] Functions are small (<50 lines)
-- [ ] Files are focused (<800 lines)
-- [ ] No deep nesting (>4 levels)
-- [ ] Proper error handling
-- [ ] No hardcoded values (use constants or config)
-- [ ] No mutation (immutable patterns used)
+의미가 있는 값은 이름 있는 상수나 설정으로 둔다. 이름은 무엇을 하는지 드러나게 짓는다.

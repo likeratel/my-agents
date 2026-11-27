@@ -65,6 +65,8 @@ class GeneratorTests(unittest.TestCase):
         for role, config in claude["roles"].items():
             agent = (self.root / "generated/claude/agents" / (role + ".md")).read_text(encoding="utf-8")
             self.assertIn("model: %s" % config["model"], agent)
+            self.assertNotIn("rules/common", agent)
+            self.assertIn("already in your context", agent)
         try:
             import tomllib
         except ModuleNotFoundError:
@@ -77,7 +79,8 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(data["model"], config["model"])
                 self.assertNotIn("model_reasoning_effort", data)
                 self.assertEqual(data["sandbox_mode"], config["sandbox_mode"])
-                self.assertIn("~/.agents/my-agents/rules/common/*.md", data["developer_instructions"])
+                self.assertIn("~/.codex/AGENTS.md", data["developer_instructions"])
+                self.assertNotIn("rules/common", data["developer_instructions"])
 
     def test_routing_uses_adapter_fallback_order_without_fixed_effort(self):
         adapter_path = self.root / "adapters/codex.json"

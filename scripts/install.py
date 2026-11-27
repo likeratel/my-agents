@@ -72,6 +72,23 @@ def install_codex_roles(directory, conflicts, counts):
         installed[source.name] = digest
         counts['copied'] += 1
         print('파일 설치:', dest)
+    sources = {source.name for source in (ROOT / 'generated/codex/agents').glob('*.toml')}
+    for name in sorted(set(previous) - sources):
+        # Whatever happens, the record is dropped: a kept file becomes the
+        # user's own and is reported once instead of on every installation.
+        del installed[name]
+        dest = directory / name
+        if Path(name).name != name or not name.endswith('.toml'):
+            conflicts.append(str(manifest) + ' (설치 기록의 잘못된 이름을 기록에서 제거: %s)' % name)
+        elif dest.is_symlink() or (dest.exists() and not dest.is_file()):
+            conflicts.append(str(dest) + ' (삭제된 역할이지만 관리 파일이 아님, 보존)')
+        elif dest.exists():
+            if hashlib.sha256(dest.read_bytes()).hexdigest() != previous[name]:
+                conflicts.append(str(dest) + ' (삭제된 역할이지만 설치 후 수정됨, 보존)')
+                continue
+            dest.unlink()
+            counts['removed'] += 1
+            print('삭제된 역할 정리:', dest)
     atomic_write(manifest, (json.dumps(installed, indent=2) + '\n').encode())
 
 
@@ -87,14 +104,15 @@ def main():
     home = Path(os.environ.get('MY_AGENTS_HOME') or Path.home()).expanduser().absolute()
     shared = home / '.agents/my-agents'
     conflicts = []
-    counts = {'linked': 0, 'copied': 0, 'already': 0}
+    counts = {'linked': 0, 'copied': 0, 'already': 0, 'removed': 0}
 
-    def safe_parents(path, boundary):
+    def safe_parents(path, boundary, report=True):
         for parent in path.parents:
             if parent == boundary:
                 break
             if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
-                conflicts.append(str(path) + ' (상위 경로가 링크 또는 일반 파일)')
+                if report:
+                    conflicts.append(str(path) + ' (상위 경로가 링크 또는 일반 파일)')
                 return False
         return True
 
@@ -115,6 +133,25 @@ def main():
         print('연결:', dest)
         return True
 
+    def remove_stale(path):
+        """Drop a link this repository owns once its source no longer exists.
+
+        Cleanup never reports a conflict: an unsafe location is simply left alone.
+        """
+        if not safe_parents(path, home, report=False):
+            return
+        if owned(path) and not path.exists():
+            path.unlink()
+            counts['removed'] += 1
+            print('남은 링크 정리:', path)
+
+    def remove_stale_in(directory):
+        if directory.is_symlink() or not safe_parents(directory / 'entry', home, report=False):
+            return
+        if directory.is_dir():
+            for path in sorted(directory.iterdir()):
+                remove_stale(path)
+
     for name in ('rules', 'templates'):
         link(ROOT / 'shared' / name, shared / name)
     if not args.codex:
@@ -133,7 +170,10 @@ def main():
                 link(source, home / '.claude/skills' / source.name)
         # Keep old template references usable.
         link(ROOT / 'shared/templates', home / '.claude/templates')
-        link(ROOT / 'shared/templates/PROJECT_TEMPLATE.md', home / '.claude/PROJECT_TEMPLATE.md')
+        remove_stale_in(home / '.claude/agents')
+        remove_stale_in(home / '.claude/skills')
+        # The project template moved to docs/ and is no longer installed.
+        remove_stale(home / '.claude/PROJECT_TEMPLATE.md')
     if not args.claude:
         codex_homes = [home / '.codex']
         custom = os.environ.get('CODEX_HOME')
@@ -149,7 +189,8 @@ def main():
         for source in sorted((ROOT / 'shared/skills').iterdir()):
             if source.is_dir():
                 link(source, home / '.agents/skills' / source.name)
-    print('완료: 연결 {linked}, 파일 설치 {copied}, 기존 설치 {already}, 충돌 {n}'.format(**counts, n=len(conflicts)))
+        remove_stale_in(home / '.agents/skills')
+    print('완료: 연결 {linked}, 파일 설치 {copied}, 기존 설치 {already}, 정리 {removed}, 충돌 {n}'.format(**counts, n=len(conflicts)))
     for conflict in conflicts:
         print('건너뜀 (사용자 설정 보존):', conflict, file=sys.stderr)
     return 1 if conflicts else 0
