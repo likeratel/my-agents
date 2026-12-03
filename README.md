@@ -38,6 +38,9 @@ Claude가 메인이고 `codex` CLI를 쓸 수 있으면, 계획·결과 보고�
 Herdr 안에서 실행 중이면(`HERDR_ENV=1`) 화면을 나눠 보여 줍니다. 오래 걸리는 명령이나 다른 에이전트는 옆 pane에,
 독립된 작업 단위는 tab에, 다른 프로젝트나 worktree는 workspace에 둡니다. 사용자의 포커스는 옮기지 않습니다.
 
+한국어 글은 번역투와 결산 문구를 피하는 문체 규칙(`shared/rules/common/korean-writing.md`)을 따릅니다.
+새로 쓰거나 크게 고친 README·PR 설명은 `humanize-korean` 스킬을 쓸 수 있으면 한 번 윤문합니다. 스킬 설치는 아래 도구별 메모에 있습니다.
+
 규칙의 정본은 두 파일입니다. `shared/instructions.md`는 항상 로드되는 요약과 판단 기준이고,
 `shared/skills/delivery-loop/SKILL.md`는 각 단계의 수행 방법입니다. 이 README는 그 내용을 소개할 뿐 규칙으로 쓰이지 않습니다.
 
@@ -165,6 +168,15 @@ bash -n install.sh
 **Orca의 `spawn_agent`.** `fork_turns="all"`이면 부모 모델을 상속합니다. 역할별 모델을 쓰려면 `agent_type`과 함께
 `fork_turns="none"`과 역할의 `model`을 명시하고 필요한 문맥을 전달합니다. 실행 기록에서 scout `gpt-5.6-terra`와
 reviewer `gpt-6-astra`를 확인했습니다(2026-09-09).
+
+**humanize-korean 스킬.** 한국어 문체 규칙은 [Humanize KR(im-not-ai)](https://github.com/epoko77-ai/im-not-ai)의
+패턴을 간추린 요약입니다(MIT License). 문서 윤문은 그 스킬에 맡깁니다. 설치기는 플러그인과 외부 스킬을 설치하지 않으므로 따로 설치합니다.
+Claude는 `claude plugin marketplace add epoko77-ai/im-not-ai` 뒤 `claude plugin install humanize-korean@im-not-ai`로 설치합니다.
+올릴 때는 `claude plugin marketplace update im-not-ai`와 `claude plugin update humanize-korean@im-not-ai`를 차례로 실행합니다.
+Codex는 저장소를 클론한 곳에서 `./install.sh --codex-only`로 `~/.codex/skills/humanize-korean` 링크를 만들고 `./update.sh --codex-only`로 올립니다.
+`--codex-only`를 빼면 Claude 쪽에도 스킬이 링크로 깔려 플러그인과 겹칩니다.
+스킬은 작업 디렉터리의 `_workspace/`에 중간 산출물을 남기므로 윤문 결과를 반영한 뒤 이번 실행이 만든 폴더만 지웁니다. 이 저장소는 `_workspace/`를 Git에서 제외합니다.
+스킬이 없으면 문체 규칙만 적용됩니다.
 
 ## 과거 자료
 

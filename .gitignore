@@ -2,6 +2,9 @@
 .omc/
 .claude/settings.local.json
 
+# humanize-korean 스킬의 윤문 중간 산출물
+_workspace/
+
 # macOS
 .DS_Store
 .gstack/
