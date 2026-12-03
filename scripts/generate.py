@@ -110,7 +110,7 @@ def role_guidance(tool: str, adapter_instructions: str, role_body: str) -> str:
         "%s\n\n"
         "## Shared guidance\n\n"
         "%s "
-        "The delivery-loop interview, plan approval, and user review belong to the main session; "
+        "The ratelflow interview, plan approval, and user review belong to the main session; "
         "work inside the scope you were given and do not start them yourself. "
         "For TypeScript or JavaScript work, also read every applicable file in `%s`.\n\n"
         "%s\n"

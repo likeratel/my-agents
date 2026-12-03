@@ -28,8 +28,8 @@ class InstallationTests(unittest.TestCase):
         for _ in range(2):
             result = self.install()
             self.assertEqual(result.returncode, 0, result.stderr)
-        a = self.home / '.claude/skills/delivery-loop'
-        b = self.home / '.agents/skills/delivery-loop'
+        a = self.home / '.claude/skills/ratelflow'
+        b = self.home / '.agents/skills/ratelflow'
         self.assertEqual(a.resolve(), b.resolve())
         self.assertTrue((a / 'SKILL.md').is_file())
         self.assertTrue((self.home / '.codex/AGENTS.md').is_file())
@@ -204,7 +204,7 @@ class InstallationTests(unittest.TestCase):
         self.assertTrue(foreign.is_symlink())
         self.assertEqual(user_file.read_text(), 'custom')
         self.assertTrue((agents / 'scout.md').exists())
-        self.assertTrue((self.home / '.agents/skills/delivery-loop/SKILL.md').is_file())
+        self.assertTrue((self.home / '.agents/skills/ratelflow/SKILL.md').is_file())
 
     def test_claude_only_install_keeps_stale_codex_side_links(self):
         self.assertEqual(self.install().returncode, 0)

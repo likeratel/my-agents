@@ -1,0 +1,515 @@
+<!doctype html>
+<!-- docs/agent-setup.png는 이 파일을 창 너비 960px, 2배율, 라이트 테마로 찍어 내용 높이에 맞춰 자르고 256색으로 줄인 것이다. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my-agents 설정 상세도</title>
+<style>
+/* 색은 shared/templates/document.html의 테마 변수를 그대로 쓰고 --tag-warn만 더했다. */
+:root {
+  --bg:        #ffffff;
+  --surface:   #f7f8fa;
+  --fg:        #1c1e21;
+  --muted:     #5c6370;
+  --line:      #d8dbe0;
+  --accent:    #0b5fbd;
+  --accent-bg: #eaf2fd;
+  --warn:      #a86400;
+  --warn-bg:   #fff6e5;
+  --ok:        #1a7f4b;
+  --ok-bg:     #e9f6ef;
+  --tag-warn:  #8a5200;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:        #15171b;
+    --tag-warn:  var(--warn);
+    --surface:   #1d2025;
+    --fg:        #e3e5e8;
+    --muted:     #9aa1ad;
+    --line:      #333840;
+    --accent:    #6cb0ff;
+    --accent-bg: #16283d;
+    --warn:      #e0a94f;
+    --warn-bg:   #2e2617;
+    --ok:        #5cc98d;
+    --ok-bg:     #16291f;
+  }
+}
+
+/* 글자 크기: 본문 16px, 보조 글자와 태그 14px(.875rem). 14px 아래로 내려가는 값은 쓰지 않는다. */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 2.5rem 1.75rem 3rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR",
+               "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+header, main { max-width: 56rem; margin: 0 auto; }
+
+h1 { font-size: 2rem; line-height: 1.3; margin: 0 0 .5rem; letter-spacing: -.01em; }
+.subtitle { color: var(--muted); margin: 0; font-size: 1.0625rem; }
+.meta { color: var(--muted); font-size: .875rem; margin: .5rem 0 0; }
+
+section { margin-top: 3.5rem; }
+h2 {
+  display: flex; align-items: baseline; gap: .6rem;
+  font-size: 1.375rem; line-height: 1.35; margin: 0 0 .75rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--line); letter-spacing: -.01em;
+}
+h2 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.0625rem; line-height: 1.4; margin: 0 0 .5rem; }
+p { margin: 0 0 .5rem; }
+.lead { color: var(--muted); margin: 0 0 1.25rem; max-width: 46rem; }
+.foot { color: var(--muted); font-size: .9375rem; margin: 1.25rem 0 0; max-width: 46rem; }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; padding: .05em .3em;
+  font-size: max(.875rem, .9em);
+  overflow-wrap: anywhere;
+}
+
+ul.plain { list-style: none; margin: 0; padding: 0; }
+ul.plain li { margin: 0 0 .5rem; }
+ul.plain li:last-child { margin-bottom: 0; }
+
+.box {
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 10px; padding: 1rem 1.125rem;
+}
+.box.em { background: var(--accent-bg); border-color: var(--accent); }
+.box.outside { background: none; border-style: dashed; }
+.box > :last-child { margin-bottom: 0; }
+.small { color: var(--muted); font-size: .875rem; }
+
+.tag {
+  display: inline-block; font-size: .875rem; font-weight: 600; line-height: 1.45;
+  border: 1px solid; border-radius: 999px; padding: 0 .55rem; white-space: nowrap;
+  vertical-align: .05em;
+}
+.tag.claude { color: var(--accent); background: var(--accent-bg); }
+.tag.codex  { color: var(--ok);     background: var(--ok-bg); }
+.tag.read   { color: var(--muted); }
+.tag.write  { color: var(--tag-warn); background: var(--warn-bg); }
+.nb { white-space: nowrap; }
+.how { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .875rem; }
+
+/* 1. 원본 → 생성 → 설치: 행마다 세 칸을 화살표로 잇는다. */
+.pipe {
+  display: grid; gap: .5rem .625rem; align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 1fr) 1rem minmax(0, 1fr);
+}
+.pipe .box { padding: .875rem 1rem; }
+.pipe .box code { font-size: .875rem; }
+.pipe .col-head { font-weight: 650; font-size: 1.0625rem; }
+.pipe .col-head .small { display: block; font-weight: 400; }
+.pipe .arrow { align-self: center; justify-self: center; color: var(--muted); font-size: 1.25rem; }
+.pipe .row-name {
+  grid-column: 1 / -1; font-weight: 650; color: var(--accent);
+  margin-top: 1rem; padding-top: .875rem; border-top: 1px dashed var(--line);
+}
+.pipe .row-name.first { margin-top: .5rem; padding-top: 0; border-top: 0; }
+.pipe .stage { display: none; }
+.pipe .skip {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  color: var(--muted);
+}
+
+/* 3. 역할 */
+.main-box { margin-bottom: .875rem; }
+.role-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .25rem; }
+.role-head code { font-size: 1.0625rem; font-weight: 650; background: none; border: 0; padding: 0; }
+.role .duty { margin: 0 0 .75rem; }
+.role dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem .625rem; margin: 0; }
+.role dt, .role dd { margin: 0; }
+.role dd { font-size: .9375rem; }
+.chains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; margin-top: .875rem; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
+.chain .arrow { color: var(--muted); }
+
+/* 4. 작업 흐름: 세 줄로 나눠 위에서 아래로 읽는다. */
+.flow { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; }
+.flow-row { display: flex; align-items: stretch; gap: .5rem; }
+.flow .node {
+  flex: 1 1 0; min-width: 0; text-align: center;
+  border: 1.5px solid var(--fg); border-radius: 10px; padding: .75rem .5rem;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.flow .node.agent { background: var(--accent-bg); border-color: var(--accent); }
+.flow .n-title { font-weight: 650; font-size: 1.0625rem; display: block; }
+.flow .n-sub { color: var(--muted); font-size: .875rem; display: block; }
+.flow .arrow { align-self: center; color: var(--muted); flex: 0 0 auto; font-size: 1.25rem; }
+.flow .down { align-self: center; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.flow .loop {
+  border: 1.5px dashed var(--muted); border-radius: 12px; padding: .625rem .75rem .75rem;
+}
+.flow .loop-title { font-size: .9375rem; color: var(--muted); margin: 0 0 .5rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1rem 0 0; font-size: .9375rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: .5rem; }
+.legend i { display: inline-block; width: 1.5rem; height: 1rem; border: 1.5px solid var(--fg); border-radius: 4px; }
+.legend i.agent { background: var(--accent-bg); border-color: var(--accent); }
+
+/* 5. 글쓰기 */
+.layer .step { color: var(--accent); font-size: .875rem; font-weight: 650; display: block; margin-bottom: .125rem; }
+.layer dl { margin: 0; }
+.layer dt { color: var(--muted); font-size: .875rem; font-weight: 600; margin: .75rem 0 .125rem; }
+.layer dt:first-child { margin-top: 0; }
+.layer dd { margin: 0; font-size: .9375rem; }
+
+@media (max-width: 52rem) {
+  .pipe { grid-template-columns: minmax(0, 1fr); }
+  .pipe .col-head, .pipe > div:empty { display: none; }
+  .pipe .stage { display: block; font-weight: 650; font-size: .875rem; color: var(--muted); margin-bottom: .375rem; }
+  .pipe .skip { flex-direction: column; }
+  .pipe .arrow { transform: rotate(90deg); }
+  .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 40rem) {
+  body { padding: 1.75rem 1rem 2.25rem; }
+  h1 { font-size: 1.625rem; }
+  h2 { font-size: 1.25rem; }
+  section { margin-top: 2.75rem; }
+  .grid3, .chains { grid-template-columns: minmax(0, 1fr); }
+  .flow-row { flex-direction: column; }
+  .flow-row > .arrow { transform: rotate(90deg); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>my-agents 설정 상세도</h1>
+  <p class="subtitle">한 원본에서 Claude Code와 Codex의 설정을 만들고 두 도구가 같은 순서로 일하게 하는 구성입니다.</p>
+  <p class="meta">정본은 <code>shared/</code>와 <code>adapters/</code>입니다. 이 그림은 2026-12-03 기준 구성을 옮긴 것이며 규칙으로 쓰이지 않습니다.</p>
+</header>
+
+<main>
+
+<section aria-labelledby="s1">
+  <h2 id="s1"><span class="num">1</span>원본에서 설치까지</h2>
+  <p class="lead">지침과 역할은 생성기를 거쳐 도구별 파일이 되고 스킬·규칙·템플릿은 원본을 그대로 연결합니다.</p>
+
+  <div class="pipe">
+    <div class="col-head">원본<span class="small"><code>shared/</code>, <code>adapters/</code></span></div>
+    <div></div>
+    <div class="col-head">생성<span class="small"><code>scripts/generate.py</code></span></div>
+    <div></div>
+    <div class="col-head">설치<span class="small"><code>./install.sh</code> → 홈 디렉터리</span></div>
+
+    <div class="row-name first">글로벌 지침</div>
+    <div class="box">
+      <span class="stage">원본</span>
+      <ul class="plain">
+        <li><code>shared/instructions.md</code></li>
+        <li><code>shared/rules/common/*.md</code><br><span class="small">공통 규칙 5종</span></li>
+        <li><code>adapters/*.json</code><br><span class="small">도구별 안내, 모델 표, 대체 순서</span></li>
+      </ul>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box em">
+      <span class="stage">생성</span>
+      <ul class="plain">
+        <li><code>generated/<wbr>claude/<wbr>CLAUDE.md</code></li>
+        <li><code>generated/<wbr>codex/<wbr>AGENTS.md</code></li>
+      </ul>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box">
+      <span class="stage">설치</span>
+      <ul class="plain">
+        <li><span class="tag claude">Claude</span> <span class="how">링크</span><br><code>~/.claude/CLAUDE.md</code></li>
+        <li><span class="tag codex">Codex</span> <span class="how">링크</span><br><code>~/.codex/AGENTS.md</code></li>
+      </ul>
+    </div>
+
+    <div class="row-name">역할</div>
+    <div class="box">
+      <span class="stage">원본</span>
+      <ul class="plain">
+        <li><code>shared/roles/*.md</code><br><span class="small">역할 6개의 설명과 지침</span></li>
+        <li><code>adapters/*.json</code><br><span class="small">역할별 모델, 도구, sandbox</span></li>
+      </ul>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box em">
+      <span class="stage">생성</span>
+      <ul class="plain">
+        <li><code>generated/<wbr>claude/<wbr>agents/*.md</code></li>
+        <li><code>generated/<wbr>codex/<wbr>agents/*.toml</code></li>
+      </ul>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box">
+      <span class="stage">설치</span>
+      <ul class="plain">
+        <li><span class="tag claude">Claude</span> <span class="how">링크</span><br><code>~/.claude/agents/*</code></li>
+        <li><span class="tag codex">Codex</span> <span class="how">파일 복사</span><br><code>~/.codex/agents/*.toml</code><br><span class="small">SHA-256 기록으로 직접 고친 파일을 보존합니다.</span></li>
+      </ul>
+    </div>
+
+    <div class="row-name">스킬</div>
+    <div class="box">
+      <span class="stage">원본</span>
+      <ul class="plain">
+        <li><code>shared/skills/ratelflow/</code></li>
+      </ul>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box outside skip">생성 없이 원본을 연결</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box">
+      <span class="stage">설치</span>
+      <ul class="plain">
+        <li><span class="tag claude">Claude</span> <span class="how">링크</span><br><code>~/.claude/skills/<wbr>ratelflow</code></li>
+        <li><span class="tag codex">Codex</span> <span class="how">링크</span><br><code>~/.agents/skills/<wbr>ratelflow</code></li>
+      </ul>
+    </div>
+
+    <div class="row-name">규칙과 템플릿</div>
+    <div class="box">
+      <span class="stage">원본</span>
+      <ul class="plain">
+        <li><code>shared/rules/</code><br><span class="small">공통 5종, TypeScript 3종</span></li>
+        <li><code>shared/templates/</code><br><span class="small">HTML 문서 템플릿 2종</span></li>
+      </ul>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box outside skip">생성 없이 원본을 연결</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box">
+      <span class="stage">설치</span>
+      <ul class="plain">
+        <li><code>~/.agents/my-agents/<wbr>rules</code></li>
+        <li><code>~/.agents/my-agents/<wbr>templates</code></li>
+        <li><code>~/.claude/templates</code><br><span class="small">예전 참조 호환용</span></li>
+        <li class="how">세 경로 모두 링크</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="foot">설치기는 이 저장소를 가리키는 링크와 직접 설치한 Codex 역할 파일만 바꾸고 사용자 파일은 보존합니다. <code>CODEX_HOME</code>을 지정하면 그 디렉터리에도 Codex 지침과 역할을 설치합니다.</p>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2"><span class="num">2</span>글로벌 지침에 들어가는 내용</h2>
+  <p class="lead"><code>CLAUDE.md</code>와 <code>AGENTS.md</code>는 같은 다섯 부분으로 이루어지고 도구별 안내와 모델 표만 다릅니다.</p>
+  <div class="grid3">
+    <div class="box">
+      <h3>공통 작업 지침</h3>
+      <p class="small">작업 분류, ratelflow 흐름, 역할 분담, 보고 다듬기, Herdr, 모델 대체. 원본은 <code>shared/instructions.md</code>입니다.</p>
+    </div>
+    <div class="box">
+      <h3>도구별 안내</h3>
+      <p class="small">어댑터의 <code>global_instructions</code>입니다.</p>
+    </div>
+    <div class="box">
+      <h3>공통 규칙 5종</h3>
+      <p class="small">코딩 스타일, 문서 작성, Git 작업, 한국어 문체, 보안. 본문이 그대로 들어갑니다.</p>
+    </div>
+    <div class="box">
+      <h3>TypeScript 규칙 안내</h3>
+      <p class="small">TS·JS 작업 때 설치된 <code>rules/typescript/</code> 규칙을 읽게 합니다.</p>
+    </div>
+    <div class="box">
+      <h3>역할별 모델과 대체 순서</h3>
+      <p class="small">어댑터의 모델 표와 <code>model_fallback_order</code>입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3"><span class="num">3</span>역할과 모델</h2>
+  <div class="box em main-box">
+    <h3>메인 세션</h3>
+    <p>요청 이해, 인터뷰, 계획, 설계, 통합 판단, 최종 책임을 맡고 세션에서 선택한 모델을 유지합니다. 나머지 일은 아래 역할에 맡깁니다.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="box role">
+      <div class="role-head"><code>scout</code><span class="tag read">읽기 전용</span></div>
+      <p class="duty">파일과 호출 경로 탐색</p>
+      <dl>
+        <dt><span class="tag claude">Claude</span></dt><dd><code>sonnet</code><br>Read, Grep, Glob, Bash</dd>
+        <dt><span class="tag codex">Codex</span></dt><dd><code>gpt-5.6-terra</code><br>read-only</dd>
+      </dl>
+    </div>
+    <div class="box role">
+      <div class="role-head"><code>implementer</code><span class="tag write">쓰기</span></div>
+      <p class="duty">일반 구현과 버그 수정</p>
+      <dl>
+        <dt><span class="tag claude">Claude</span></dt><dd><code>opus</code><br>Read, Write, Edit, Bash, Grep, Glob</dd>
+        <dt><span class="tag codex">Codex</span></dt><dd><code>gpt-5.6-terra</code><br>workspace-write</dd>
+      </dl>
+    </div>
+    <div class="box role">
+      <div class="role-head"><code>implementer_deep</code><span class="tag write">쓰기</span></div>
+      <p class="duty">동시성·호환성·마이그레이션 등 어려운 구현</p>
+      <dl>
+        <dt><span class="tag claude">Claude</span></dt><dd><code>opus</code><br>Read, Write, Edit, Bash, Grep, Glob</dd>
+        <dt><span class="tag codex">Codex</span></dt><dd><code>gpt-5.6-sol</code><br>workspace-write</dd>
+      </dl>
+    </div>
+    <div class="box role">
+      <div class="role-head"><code>reviewer</code><span class="tag read">읽기 전용</span></div>
+      <p class="duty">구현 후 독립 리뷰</p>
+      <dl>
+        <dt><span class="tag claude">Claude</span></dt><dd><code>fable</code><br>Read, Grep, Glob, Bash</dd>
+        <dt><span class="tag codex">Codex</span></dt><dd><code>gpt-6-astra</code><br>read-only</dd>
+      </dl>
+    </div>
+    <div class="box role">
+      <div class="role-head"><code>auditor</code><span class="tag read">읽기 전용</span></div>
+      <p class="duty">보안 관점의 감사</p>
+      <dl>
+        <dt><span class="tag claude">Claude</span></dt><dd><code>fable</code><br>Read, Grep, Glob, Bash</dd>
+        <dt><span class="tag codex">Codex</span></dt><dd><code>gpt-6-astra</code><br>read-only</dd>
+      </dl>
+    </div>
+    <div class="box role">
+      <div class="role-head"><code>scribe</code><span class="tag write">쓰기</span></div>
+      <p class="duty">문서 갱신, 한국어 문서 윤문</p>
+      <dl>
+        <dt><span class="tag claude">Claude</span></dt><dd><code>sonnet</code><br>Read, Write, Edit, Grep, Glob</dd>
+        <dt><span class="tag codex">Codex</span></dt><dd><code>gpt-5.6-terra</code><br>workspace-write</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="chains">
+    <div class="box">
+      <h3>Claude 대체 순서</h3>
+      <div class="chain"><code>fable</code><span class="arrow" aria-hidden="true">→</span><code>opus</code><span class="arrow" aria-hidden="true">→</span><code>sonnet</code><span class="arrow" aria-hidden="true">→</span><code>haiku</code></div>
+    </div>
+    <div class="box">
+      <h3>Codex 대체 순서</h3>
+      <div class="chain"><code>gpt-6-astra</code><span class="arrow" aria-hidden="true">→</span><code>gpt-5.6-sol</code><span class="arrow" aria-hidden="true">→</span><code>gpt-5.6-terra</code><span class="arrow" aria-hidden="true">→</span><code>gpt-5.6-luna</code></div>
+    </div>
+  </div>
+  <p class="foot">모델을 쓸 수 없거나 사용 한도가 부족할 때만 한 단계씩 낮춰 재시도합니다. 추론 강도는 역할에 고정하지 않고 작업에 맞춰 고릅니다.</p>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4"><span class="num">4</span>작업 흐름</h2>
+  <p class="lead">순수 질문, 읽기 전용 조사, 간단한 요청은 바로 처리하고 그 밖의 개발 변경은 이 흐름을 따릅니다.</p>
+
+  <div class="flow">
+    <div class="flow-row">
+      <div class="node"><span class="n-title">인터뷰</span><span class="n-sub">사람과 메인</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node agent"><span class="n-title">계획</span><span class="n-sub">메인 세션</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><span class="n-title">승인</span><span class="n-sub">사람이 동의</span></div>
+    </div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="loop">
+      <p class="loop-title">작업 루프, 통과할 때까지 반복</p>
+      <div class="flow-row">
+        <div class="node agent"><span class="n-title">구현</span><span class="n-sub">implementer</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node agent"><span class="n-title">검증</span><span class="n-sub">테스트·빌드</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node agent"><span class="n-title">독립 리뷰</span><span class="n-sub">reviewer</span></div>
+      </div>
+    </div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="flow-row">
+      <div class="node agent"><span class="n-title">보고 다듬기</span><span class="n-sub">Codex · humanize-korean</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node agent"><span class="n-title">결과 보고</span><span class="n-sub">메인 세션</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><span class="n-title">검수</span><span class="n-sub">사람</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node agent"><span class="n-title">커밋</span><span class="n-sub">승인하면</span></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i></i>사람이 결정하는 지점</span>
+    <span><i class="agent"></i>에이전트가 수행하는 단계</span>
+  </div>
+  <p class="foot">루프 안에서 탐색은 <code>scout</code>, 보안 감사는 <code>auditor</code>, 문서화는 <code>scribe</code>에 맡깁니다. 검수에서 수정을 요청하면 작업 루프로 돌아가고 푸시와 배포는 요청할 때만 합니다.</p>
+</section>
+
+<section aria-labelledby="s5">
+  <h2 id="s5"><span class="num">5</span>한국어 글을 다듬는 세 단계</h2>
+  <div class="grid3">
+    <div class="box layer">
+      <span class="step">항상</span>
+      <h3>문체 규칙</h3>
+      <dl>
+        <dt>대상</dt><dd>보고, 문서, 커밋 메시지, PR 설명, 사용자가 보는 제품 문구(UI 문구, 오류·알림 메시지, 이메일·푸시 템플릿)</dd>
+        <dt>수단</dt><dd>글로벌 지침에 들어간 <code class="nb">korean-writing.md</code>의 문체 규칙</dd>
+        <dt>제외</dt><dd>코드, 명령, 경로, 인용문, 고유명사, 수치</dd>
+      </dl>
+    </div>
+    <div class="box layer">
+      <span class="step">내보내기 전</span>
+      <h3>스킬 윤문</h3>
+      <dl>
+        <dt>대상</dt><dd>새로 쓰거나 크게 고친 README·PR 설명 등 문서와 문장 단위 이상의 제품 문구(모아서 한 번에)</dd>
+        <dt>수단</dt><dd><code>humanize-korean</code> 스킬로 한 번 윤문합니다.</dd>
+        <dt>제외</dt><dd>몇 줄짜리 수정과 버튼 라벨 같은 한두 단어 문구는 문체 규칙만 적용합니다. 자리표시자(<code>{name}</code>, <code>%s</code>)·태그·번역 키는 바꾸지 않습니다.</dd>
+      </dl>
+    </div>
+    <div class="box layer">
+      <span class="step">턴을 끝내는 보고를 보내기 전</span>
+      <h3>보고 다듬기</h3>
+      <dl>
+        <dt>대상</dt><dd>계획, 결과 보고, 조사 결과. 한두 문장짜리 답은 제외합니다.</dd>
+        <dt>수단</dt><dd>Codex가 임시 디렉터리에서 <code>humanize-korean</code> 스킬로 가볍게 윤문합니다.<br><code>codex exec --sandbox workspace-write --ephemeral …</code></dd>
+        <dt>확인</dt><dd>메인이 결과를 초안과 대조합니다.</dd>
+      </dl>
+    </div>
+  </div>
+  <p class="foot">윤문은 문장과 흐름만 고치고 사실·수치·명령·경로·코드·구조는 바꾸지 않습니다. 의미나 판단이 달라진 부분은 원문을 씁니다.</p>
+</section>
+
+<section aria-labelledby="s6">
+  <h2 id="s6"><span class="num">6</span>저장소 밖에서 함께 쓰는 것</h2>
+  <p class="lead">설치기가 다루지 않으므로 따로 설치하고 관리합니다.</p>
+  <div class="grid3">
+    <div class="box outside">
+      <h3>humanize-korean</h3>
+      <ul class="plain small">
+        <li><span class="tag claude">Claude</span> 플러그인<br><code class="nb">humanize-korean@im-not-ai</code></li>
+        <li><span class="tag codex">Codex</span> <span class="how">링크</span><br><code>~/.codex/skills/<wbr><span class="nb">humanize-korean</span></code></li>
+      </ul>
+    </div>
+    <div class="box outside">
+      <h3><code>codex</code> CLI</h3>
+      <p class="small">Claude가 메인일 때 턴을 끝내는 보고를 Codex의 <code>humanize-korean</code> 스킬로 윤문하는 데 씁니다.</p>
+    </div>
+    <div class="box outside">
+      <h3>Herdr</h3>
+      <p class="small"><code>HERDR_ENV=1</code>이면 오래 걸리는 명령과 다른 에이전트를 pane, tab, workspace로 나눠 보여 줍니다.</p>
+    </div>
+    <div class="box outside">
+      <h3>다른 스킬과 플러그인</h3>
+      <p class="small">OMX, gstack 등은 흐름 안에서 작업에 맞게 골라 씁니다. 승인, 독립 리뷰, 검수를 대신하지 않습니다.</p>
+    </div>
+    <div class="box outside">
+      <h3>설치기가 바꾸지 않는 설정</h3>
+      <p class="small"><code>settings.json</code>, <code>config.toml</code>, MCP, 플러그인 설정</p>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
