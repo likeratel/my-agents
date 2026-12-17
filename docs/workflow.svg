@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" role="img" aria-labelledby="wf-title wf-desc" font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif">
-  <title id="wf-title">인터뷰와 계획 승인을 거쳐 작업 루프를 돌고 보고를 다듬어 검수와 커밋으로 끝나는 작업 흐름</title>
-  <desc id="wf-desc">사람과 메인 세션이 인터뷰를 주고받은 뒤 메인 세션이 계획을 제시하고 사람이 승인한다. 승인 뒤에는 구현, 검증, 독립 리뷰가 통과할 때까지 반복되고, 필요할 때 탐색, 보안 감사, 문서화 역할에 위임한다. 문서화 역할은 한국어 문서를 humanize-korean 스킬로 윤문한다. 루프를 통과하면 Codex가 humanize-korean 스킬로 보고를 다듬어 결과를 보고한다. 결과 보고를 받은 사람이 검수해 승인하면 커밋하고, 수정을 요청하면 작업 루프로 돌아간다.</desc>
+  <title id="wf-title">인터뷰와 계획 승인을 거쳐 작업 루프를 돌고 결과 보고, 검수, 커밋으로 끝나는 작업 흐름</title>
+  <desc id="wf-desc">사람과 메인 세션이 인터뷰를 주고받은 뒤 메인 세션이 계획을 제시하고 사람이 승인한다. 승인 뒤에는 구현, 검증, 독립 리뷰가 통과할 때까지 반복되고, 필요할 때 탐색, 보안 감사, 문서화 역할에 위임한다. 문서화 역할은 한국어 문서를 humanize-korean 스킬로 윤문한다. 루프를 통과하면 메인 세션이 결과를 보고한다. 결과 보고를 받은 사람이 검수해 승인하면 커밋하고, 수정을 요청하면 작업 루프로 돌아간다.</desc>
   <style>
     .bg { fill: #ffffff; }
     .label { fill: #1f2328; font-size: 20px; font-weight: 600; }
@@ -90,8 +90,8 @@
 
   <!-- 3단: 보고, 검수, 커밋 -->
   <rect class="step" x="40" y="476" width="250" height="76" rx="10"/>
-  <text class="label" x="165" y="508" text-anchor="middle">보고 다듬기</text>
-  <text class="sub" x="165" y="534" text-anchor="middle">Codex · humanize-korean</text>
+  <text class="label" x="165" y="508" text-anchor="middle">결과 보고</text>
+  <text class="sub" x="165" y="534" text-anchor="middle">메인 세션</text>
 
   <rect class="human" x="410" y="476" width="200" height="76" rx="10"/>
   <text class="label" x="510" y="508" text-anchor="middle">검수</text>
@@ -104,7 +104,6 @@
   <text class="edge" x="179" y="453">통과</text>
 
   <path class="line" d="M290 514 H408" marker-end="url(#arrow)"/>
-  <text class="edge" x="350" y="502" text-anchor="middle">결과 보고</text>
 
   <path class="line" d="M510 476 V422" marker-end="url(#arrow)"/>
   <text class="edge" x="524" y="453">수정 요청</text>

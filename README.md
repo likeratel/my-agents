@@ -18,7 +18,7 @@ Claude Code와 Codex에 같은 작업 방식을 심는 개인 에이전트 설�
 
 ## 작업 흐름
 
-![인터뷰와 계획 승인을 거쳐 작업 루프를 돌고 보고를 다듬어 검수와 커밋으로 끝나는 작업 흐름](docs/workflow.svg)
+![인터뷰와 계획 승인을 거쳐 작업 루프를 돌고 결과 보고, 검수, 커밋으로 끝나는 작업 흐름](docs/workflow.svg)
 
 검은 테두리는 사람이 결정하는 지점, 회색 테두리는 필요할 때만 위임하는 보조 역할이고 파란 상자는 에이전트가 수행하는 단계입니다.
 사람은 계획을 승인할 때와 결과를 검수할 때만 들어가고 작업 루프를 두른 회색 점선 안은 에이전트가 승인을 다시 기다리지 않고 돕니다.
@@ -41,7 +41,7 @@ Claude Code와 Codex에 같은 작업 방식을 심는 개인 에이전트 설�
 보고와 문서뿐 아니라 UI 문구, 오류·알림 메시지 같은 제품 문구도 대상입니다.
 
 - **문서와 제품 문구.** 새로 쓰거나 크게 고친 README·PR 설명과 문장 단위 이상의 제품 문구는 `humanize-korean` 스킬을 쓸 수 있으면 내보내기 전에 한 번 윤문합니다. 설치 방법은 아래 도구별 메모에 있습니다.
-- **턴을 끝내는 보고.** 메인이 Codex가 아니고 `codex` CLI를 쓸 수 있으면 계획·결과 보고는 보내기 전에 Codex가 같은 스킬로 한 번 윤문합니다. 메인이 초안과 대조해 사실이나 판단이 바뀐 부분은 초안을 씁니다. Codex를 쓸 수 없으면 초안을 그대로 보냅니다.
+- **턴을 끝내는 보고.** 스킬로 윤문하지 않고 문체 규칙만 적용합니다.
 
 Herdr 안에서 실행 중이면(`HERDR_ENV=1`) 화면을 나눠 보여 줍니다. 오래 걸리는 명령이나 다른 에이전트는 옆 pane에,
 독립된 작업 단위는 tab에, 다른 프로젝트나 worktree는 workspace에 둡니다. 사용자의 포커스는 옮기지 않습니다.
@@ -93,7 +93,7 @@ tests/                     생성기와 설치기 테스트
 docs/                      작업 흐름 도식, 설정 상세도, 과거 자료, 아이디어 메모
 ```
 
-![원본에서 설치까지의 경로, 글로벌 지침의 구성, 역할과 모델, 작업 흐름, 한국어 글을 다듬는 세 단계, 저장소 밖 구성을 담은 my-agents 설정 상세도](docs/agent-setup.png)
+![원본에서 설치까지의 경로, 글로벌 지침의 구성, 역할과 모델, 작업 흐름, 한국어 글을 다듬는 두 단계, 저장소 밖 구성을 담은 my-agents 설정 상세도](docs/agent-setup.png)
 
 위 그림의 원본은 `docs/agent-setup.html`입니다. 구성을 한눈에 보려고 옮겨 그린 것이라 규칙으로 쓰이지 않습니다. `shared/`나 `adapters/`를 바꾸면 HTML을 고친 뒤 창 너비 960px, 2배율, 라이트 테마로 찍고 내용 높이에 맞춰 잘라 256색으로 줄입니다.
 
@@ -176,16 +176,15 @@ bash -n install.sh
 reviewer `gpt-6-astra`를 확인했습니다(2026-09-09).
 
 **humanize-korean 스킬.** 한국어 문체 규칙은 [Humanize KR(im-not-ai)](https://github.com/epoko77-ai/im-not-ai)의
-패턴을 요약한 것입니다(MIT License). 문서·제품 문구 윤문과 보고 다듬기는 그 스킬에 맡깁니다. 스킬이 없으면 문서와 제품 문구에는 문체 규칙만 적용되고 보고는 Codex가 문장과 흐름만 다듬습니다.
+패턴을 요약한 것입니다(MIT License). 문서·제품 문구 윤문은 그 스킬에 맡깁니다. 스킬이 없으면 문체 규칙만 적용됩니다.
 설치기는 플러그인과 외부 스킬을 설치하지 않으므로 따로 설치합니다.
 
 - Claude는 `claude plugin marketplace add epoko77-ai/im-not-ai` 뒤 `claude plugin install humanize-korean@im-not-ai`로 설치합니다.
   올릴 때는 `claude plugin marketplace update im-not-ai`와 `claude plugin update humanize-korean@im-not-ai`를 차례로 실행합니다.
 - Codex는 저장소를 클론한 곳에서 `./install.sh --codex-only`로 `~/.codex/skills/humanize-korean` 링크를 만들고 `./update.sh --codex-only`로 올립니다.
-  `--codex-only`를 빼면 Claude 쪽에도 스킬이 링크로 깔려 플러그인과 겹칩니다. 보고 다듬기는 Codex 쪽에 깔린 이 스킬을 씁니다.
+  `--codex-only`를 빼면 Claude 쪽에도 스킬이 링크로 깔려 플러그인과 겹칩니다.
 
 스킬은 작업 디렉터리의 `_workspace/`에 중간 산출물을 남기므로 윤문 결과를 반영한 뒤 이번 실행이 만든 폴더만 지웁니다. 이 저장소는 `_workspace/`를 Git에서 제외합니다.
-보고 다듬기는 임시 디렉터리에서 실행하므로 저장소에 `_workspace/`가 생기지 않습니다.
 
 ## 과거 자료
 
